@@ -300,7 +300,7 @@ export default function WordlePage() {
         if (cur === 'correct') return;
         if (item.state === 'correct') {
           updatedKeys[item.letter] = 'correct';
-        } else if (item.state === 'present' && cur !== 'correct') {
+        } else if (item.state === 'present') {
           updatedKeys[item.letter] = 'present';
         } else if (item.state === 'absent' && !cur) {
           updatedKeys[item.letter] = 'absent';
