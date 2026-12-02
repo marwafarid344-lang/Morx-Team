@@ -465,11 +465,11 @@ print(jsonDecode(res.body)['data']);`
     title: "Turn-by-Turn Route Navigation & Geometry",
     category: "routing",
     serviceName: "Route Optimizer",
-    providers: ["OSRM Route Engine", "Google Maps Platform"],
+    providers: ["Project OSRM (router.project-osrm.org)", "Google Maps Platform"],
     cacheTtl: "1h Cache",
     rateLimit: "120 req/min",
-    summary: "Computes driving or walking turn-by-turn directions, distances, durations, and decoded polyline coordinates.",
-    detailsText: "Primary routing API for navigating between origin and destination. Supports OSRM engine (`osrmroute`) and Google Maps. Coordinates are returned as resolved float pairs `[lat, lon]` and complete GeoJSON `geometry.coordinates` array for map drawing.",
+    summary: "Computes driving or walking turn-by-turn directions, distances, durations, and GeoJSON coordinates.",
+    detailsText: "Primary routing API for navigating between origin and destination. Supports Project OSRM (`osrmroute` via `router.project-osrm.org`) and Google Maps. Coordinates are returned as resolved float pairs `[lat, lon]` and complete GeoJSON `geometry.coordinates` array for map drawing.",
     params: [
       { name: "origin", type: "string", required: true, desc: "Starting point: 'lat,lon' coordinates or landmark name.", example: "31.2001,29.9187" },
       { name: "destination", type: "string", required: true, desc: "End point: 'lat,lon' coordinates or landmark name.", example: "31.2139,29.8856" },
@@ -607,6 +607,88 @@ print(res.json()["data"])`,
     'origin': {'lat': 31.2001, 'lon': 29.9187},
     'stops': [{'id': 's1', 'lat': 31.2139, 'lon': 29.8856}],
     'destination': {'lat': 31.2001, 'lon': 29.9187}
+  }),
+);
+print(jsonDecode(res.body)['data']);`
+  },
+  {
+    id: "routes-optimize-multi",
+    path: "/api/v1/routes/optimize-multi",
+    method: "POST",
+    title: "OSRM Multi-Route Planner (Fastest & Shortest)",
+    category: "routing",
+    serviceName: "Route Optimizer",
+    providers: ["Project OSRM (router.project-osrm.org)"],
+    cacheTtl: "15m Cache",
+    rateLimit: "120 req/min",
+    summary: "Computes fastest, shortest, and all alternative driving GeoJSON routes across intermediate stops via OSRM /route and /trip.",
+    detailsText: "Powered directly by Project OSRM (router.project-osrm.org). Given origin, destination, and optional intermediateStops, returns fastest, shortest, and all candidate GeoJSON LineString routes. When optimizeOrder is true and >= 2 stops are provided, uses OSRM /trip to reorder stops for minimum travel time.",
+    params: [],
+    bodySchema: `{
+  "origin": { "lat": 31.1912, "lng": 29.9325 },
+  "intermediateStops": [
+    { "lat": 31.2052, "lng": 29.9417 },
+    { "lat": 31.2139, "lng": 29.8856 }
+  ],
+  "destination": { "lat": 31.2277, "lng": 29.9620 },
+  "optimizeOrder": true
+}`,
+    responseExplanation: "Returns `fastest`, `shortest`, `allCandidates` (each with `distanceKm`, `durationMinutes`, `visitingOrder`, and GeoJSON `geometry`), `orderOptimized`, and 1-based `stopOrder`.",
+    responseSample: {
+      success: true,
+      service: "routing",
+      data: {
+        success: true,
+        fastest: { category: "FASTEST", distanceKm: 14.2, durationMinutes: 21.5, visitingOrder: [], geometry: { type: "LineString", coordinates: [[29.9325, 31.1912]] } },
+        shortest: { category: "SHORTEST", distanceKm: 13.8, durationMinutes: 23.0, visitingOrder: [], geometry: { type: "LineString", coordinates: [[29.9325, 31.1912]] } },
+        allCandidates: [],
+        orderOptimized: true,
+        stopOrder: [2, 1]
+      },
+      meta: { provider: "osrmroute", cached: false, latency_ms: 140, timestamp: "2026-12-02T12:00:00Z" },
+      errors: []
+    },
+    curlSnippet: `curl -X POST "https://morx-team.vercel.app/api/v1/routes/optimize-multi" \\
+  -H "Authorization: Bearer YOUR_MORX_API_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{"origin":{"lat":31.1912,"lng":29.9325},"intermediateStops":[{"lat":31.2052,"lng":29.9417}],"destination":{"lat":31.2277,"lng":29.9620},"optimizeOrder":true}'`,
+    jsSnippet: `const res = await fetch("https://morx-team.vercel.app/api/v1/routes/optimize-multi", {
+  method: "POST",
+  headers: {
+    "Authorization": "Bearer YOUR_MORX_API_KEY",
+    "Content-Type": "application/json"
+  },
+  body: JSON.stringify({
+    origin: { lat: 31.1912, lng: 29.9325 },
+    intermediateStops: [{ lat: 31.2052, lng: 29.9417 }],
+    destination: { lat: 31.2277, lng: 29.9620 },
+    optimizeOrder: true
+  })
+});
+const { data } = await res.json();
+console.log(data.fastest, data.shortest, data.stopOrder);`,
+    pythonSnippet: `res = requests.post(
+    "https://morx-team.vercel.app/api/v1/routes/optimize-multi",
+    headers={"Authorization": "Bearer YOUR_MORX_API_KEY"},
+    json={
+        "origin": {"lat": 31.1912, "lng": 29.9325},
+        "intermediateStops": [{"lat": 31.2052, "lng": 29.9417}],
+        "destination": {"lat": 31.2277, "lng": 29.9620},
+        "optimizeOrder": True
+    }
+)
+print(res.json()["data"])`,
+    dartSnippet: `final res = await http.post(
+  Uri.parse('https://morx-team.vercel.app/api/v1/routes/optimize-multi'),
+  headers: {
+    'Authorization': 'Bearer YOUR_MORX_API_KEY',
+    'Content-Type': 'application/json',
+  },
+  body: jsonEncode({
+    'origin': {'lat': 31.1912, 'lng': 29.9325},
+    'intermediateStops': [{'lat': 31.2052, 'lng': 29.9417}],
+    'destination': {'lat': 31.2277, 'lng': 29.9620},
+    'optimizeOrder': true
   }),
 );
 print(jsonDecode(res.body)['data']);`

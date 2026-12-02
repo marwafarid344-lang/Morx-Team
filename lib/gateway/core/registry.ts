@@ -132,12 +132,24 @@ export class ProviderRegistry {
     });
 
     this.capabilities.set('osrmroute', {
-      supportedOperations: ['directions', 'route'],
-      supportedFilters: ['coordinates', 'origin', 'destination', 'profile', 'overview', 'geometries', 'steps'],
-      authType: 'bearer',
+      supportedOperations: ['directions', 'route', 'optimize', 'optimize_multi'],
+      supportedFilters: [
+        'coordinates',
+        'origin',
+        'destination',
+        'intermediateStops',
+        'optimizeOrder',
+        'stops',
+        'profile',
+        'overview',
+        'geometries',
+        'steps',
+        'alternatives',
+      ],
+      authType: 'none',
       paginationSupported: false,
-      quotaCostPerCall: 1,
-      notes: 'OSRMRoute high-performance hosted turn-by-turn routing with OpenStreetMap road networks',
+      quotaCostPerCall: 0,
+      notes: 'Public Project OSRM engine (router.project-osrm.org) for turn-by-turn routing, fastest/shortest alternatives, and /trip stop optimization',
     });
 
     this.capabilities.set('instagram', {

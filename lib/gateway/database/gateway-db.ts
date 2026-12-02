@@ -112,7 +112,7 @@ export function resolveProvidersAndEndpointsFromServices(services: (ServiceCateg
         break;
       case 'routing':
         providers.push('google_routes', 'internal_tsp', 'osrmroute');
-        endpoints.push('/api/v1/routes/directions', '/api/v1/routes/optimize', '/api/v1/routes/matrix');
+        endpoints.push('/api/v1/routes/directions', '/api/v1/routes/optimize', '/api/v1/routes/optimize-multi', '/api/v1/routes/matrix');
         break;
       case 'finance':
         providers.push('frankfurter');

@@ -318,20 +318,20 @@ export class ComplianceRegistry {
       lastReviewedDate: '2026-11-18',
     });
 
-    // 8. OSRMRoute
+    // 8. OSRM (Project OSRM Public Routing Engine)
     this.register({
       providerName: 'osrmroute',
       service: 'routing',
-      officialDocumentation: 'https://osrmroute.com',
-      applicableAgreement: 'OSRMRoute Hosted Service Terms & OpenStreetMap License (ODbL)',
+      officialDocumentation: 'https://project-osrm.org/docs/v5.24.0/api/',
+      applicableAgreement: 'Project OSRM Public API Usage Policy & OpenStreetMap License (ODbL)',
       complianceStatus: 'APPROVED',
       approvedUseCases: [
-        'Point-to-point and multi-coordinate turn-by-turn road navigation',
-        'Travel duration and route distance estimation with OpenStreetMap road networks',
+        'Point-to-point and multi-stop driving navigation with fastest and shortest route candidates',
+        'Multi-stop trip ordering optimization (/trip) and GeoJSON LineString geometry with OpenStreetMap road networks',
       ],
-      allowedOperations: ['directions', 'route'],
+      allowedOperations: ['directions', 'route', 'optimize', 'optimize_multi'],
       prohibitedOperations: [
-        'reverse_compile_proprietary_hosting_architecture',
+        'excessive_unthrottled_bulk_scraping_of_demo_server',
       ],
       dataRedistributionPolicy: 'LICENSED_PERMITTED',
       dataRetentionPolicy: {
@@ -347,8 +347,8 @@ export class ComplianceRegistry {
       },
       attributionRequirements: {
         required: true,
-        displayText: 'Routing by OSRMRoute © OpenStreetMap contributors',
-        linkUrl: 'https://osrmroute.com',
+        displayText: 'Routing by OSRM (project-osrm.org) © OpenStreetMap contributors',
+        linkUrl: 'https://project-osrm.org',
         placement: 'metadata',
       },
       oauthRequirements: {
@@ -357,7 +357,7 @@ export class ComplianceRegistry {
       geographicRestrictions: [],
       clientEligibility: 'all',
       requiredApprovals: [],
-      lastReviewedDate: '2026-11-18',
+      lastReviewedDate: '2026-12-02',
     });
 
     // 9. Internal TSP Routing Engine (Proprietary Morx)

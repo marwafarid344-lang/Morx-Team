@@ -191,10 +191,26 @@ export async function GET() {
           },
         },
       },
+      '/routes/directions': {
+        get: {
+          summary: 'OSRM Turn-by-Turn Directions',
+          description: 'Computes turn-by-turn routing, steps, GeoJSON LineString geometry, and fastest/shortest candidates via Project OSRM.',
+          parameters: [
+            { name: 'coordinates', in: 'query', schema: { type: 'string' } },
+            { name: 'origin', in: 'query', schema: { type: 'string' } },
+            { name: 'destination', in: 'query', schema: { type: 'string' } },
+            { name: 'profile', in: 'query', schema: { type: 'string', default: 'driving' } },
+            { name: 'alternatives', in: 'query', schema: { type: 'boolean', default: true } },
+          ],
+          responses: {
+            '200': { description: 'Turn-by-turn route and GeoJSON geometry', content: { 'application/json': { schema: { $ref: '#/components/schemas/UnifiedEnvelope' } } } },
+          },
+        },
+      },
       '/routes/optimize': {
         post: {
           summary: 'Intelligent Multi-Stop Route Optimization',
-          description: 'Solves optimal stop ordering using Google Routes Waypoint Optimization or internal 2-opt TSP heuristic.',
+          description: 'Solves optimal stop ordering using Google Routes Waypoint Optimization, OSRM /trip, or internal 2-opt TSP heuristic.',
           requestBody: {
             required: true,
             content: {
@@ -219,6 +235,39 @@ export async function GET() {
           },
           responses: {
             '200': { description: 'Optimized stop sequence and legs', content: { 'application/json': { schema: { $ref: '#/components/schemas/UnifiedEnvelope' } } } },
+          },
+        },
+      },
+      '/routes/optimize-multi': {
+        post: {
+          summary: 'OSRM Multi-Stop Fastest & Shortest Route Planner',
+          description: 'VoyageMind OSRM route planner returning fastest, shortest, and all alternative GeoJSON LineString candidates with optional OSRM /trip stop reordering.',
+          requestBody: {
+            required: true,
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  required: ['origin', 'destination'],
+                  properties: {
+                    origin: { type: 'object', required: ['lat', 'lng'], properties: { lat: { type: 'number' }, lng: { type: 'number' }, label: { type: 'string', nullable: true } } },
+                    intermediateStops: {
+                      type: 'array',
+                      items: {
+                        type: 'object',
+                        required: ['lat', 'lng'],
+                        properties: { lat: { type: 'number' }, lng: { type: 'number' }, label: { type: 'string', nullable: true } },
+                      },
+                    },
+                    destination: { type: 'object', required: ['lat', 'lng'], properties: { lat: { type: 'number' }, lng: { type: 'number' }, label: { type: 'string', nullable: true } } },
+                    optimizeOrder: { type: 'boolean', default: false },
+                  },
+                },
+              },
+            },
+          },
+          responses: {
+            '200': { description: 'Fastest, shortest, and all candidate routes with GeoJSON geometry', content: { 'application/json': { schema: { $ref: '#/components/schemas/UnifiedEnvelope' } } } },
           },
         },
       },

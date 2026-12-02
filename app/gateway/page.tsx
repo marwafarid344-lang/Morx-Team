@@ -79,6 +79,21 @@ const QUICK_ENDPOINTS = [
     body: null,
   },
   {
+    name: "OSRM Multi-Route Planner (Fastest/Shortest)",
+    service: "routing",
+    method: "POST",
+    path: "/api/v1/routes/optimize-multi",
+    body: {
+      origin: { lat: 31.1912, lng: 29.9325 },
+      intermediateStops: [
+        { lat: 31.2052, lng: 29.9417 },
+        { lat: 31.2139, lng: 29.8856 }
+      ],
+      destination: { lat: 31.2277, lng: 29.9620 },
+      optimizeOrder: true
+    },
+  },
+  {
     name: "OSRM Route Directions",
     service: "routing",
     method: "GET",
@@ -366,9 +381,13 @@ export default function GatewayAdminPage() {
     setDiagnosticsLoading(true);
     setDiagnosticResults([]);
 
+    const optimizeBody = QUICK_ENDPOINTS.find((q) => q.path === "/api/v1/routes/optimize")?.body;
+    const optimizeMultiBody = QUICK_ENDPOINTS.find((q) => q.path === "/api/v1/routes/optimize-multi")?.body;
+
     const tests = [
       { name: "OpenWeather (Weather Intelligence)", service: "weather", path: "/api/v1/weather/current?city=Alexandria", method: "GET" },
-      { name: "Internal 2-Opt TSP (Route Optimizer)", service: "routing", path: "/api/v1/routes/optimize", method: "POST", body: QUICK_ENDPOINTS[1].body },
+      { name: "OSRM Multi-Route (Project OSRM)", service: "routing", path: "/api/v1/routes/optimize-multi", method: "POST", body: optimizeMultiBody },
+      { name: "Internal 2-Opt TSP (Route Optimizer)", service: "routing", path: "/api/v1/routes/optimize", method: "POST", body: optimizeBody },
       { name: "Google Maps Geocoding", service: "maps", path: "/api/v1/maps/geocode?address=Alexandria", method: "GET" },
       { name: "Google Maps Places", service: "maps", path: "/api/v1/maps/places?query=Cafe&lat=31.2&lon=29.9", method: "GET" },
       { name: "YouTube Data API v3 (Videos)", service: "videos", path: "/api/v1/videos/search?q=Alexandria&limit=2", method: "GET" },

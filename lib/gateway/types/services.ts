@@ -157,6 +157,9 @@ export interface UnifiedDirections {
   polyline?: string | null;
   geometry?: any;
   waypoints?: any[];
+  fastest?: RouteOptionDto;
+  shortest?: RouteOptionDto;
+  allCandidates?: RouteOptionDto[];
   bounds?: {
     northeast: Coordinates;
     southwest: Coordinates;
@@ -185,11 +188,39 @@ export interface RouteStop {
   label?: string;
 }
 
+export interface LocationPoint {
+  lat: number;
+  lng: number;
+  label?: string | null;
+}
+
+export interface GeoJsonLineString {
+  type: 'LineString';
+  coordinates: [number, number][];
+}
+
+export interface RouteOptionDto {
+  category: string;
+  distanceKm: number;
+  durationMinutes: number;
+  visitingOrder: LocationPoint[];
+  geometry: GeoJsonLineString;
+}
+
+export interface UnifiedMultiRouteResponse {
+  success: boolean;
+  fastest: RouteOptionDto;
+  shortest: RouteOptionDto;
+  allCandidates: RouteOptionDto[];
+  orderOptimized: boolean;
+  stopOrder: number[];
+}
+
 export interface UnifiedRouteOptimization {
   optimized_order: string[]; // List of stop IDs in optimal sequence
   total_distance_meters: number;
   total_duration_seconds: number;
-  algorithm: 'google_routes' | 'internal_tsp_heuristic' | 'fallback_approximate';
+  algorithm: 'google_routes' | 'internal_tsp_heuristic' | 'osrm_trip' | 'fallback_approximate';
   provider: string;
   legs: {
     from_id: string;

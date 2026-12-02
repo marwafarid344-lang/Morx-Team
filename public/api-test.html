@@ -587,10 +587,10 @@
         id: "routes-directions-osrm",
         category: "Routing",
         icon: "🚗",
-        title: "OSRMRoute Turn-by-Turn Route",
+        title: "OSRM Turn-by-Turn Route",
         method: "GET",
         path: "/api/v1/routes/directions",
-        description: "High-performance turn-by-turn routing via OSRMRoute with geometry and maneuvers.",
+        description: "Turn-by-turn routing via Project OSRM (router.project-osrm.org) with GeoJSON geometry and maneuvers.",
         defaultParams: [
           { key: "coordinates", value: "29.9187,31.2001;29.9500,31.2200", desc: "lon1,lat1;lon2,lat2" },
           { key: "profile", value: "driving", desc: "driving | cycling | walking" },
@@ -599,6 +599,25 @@
           { key: "provider", value: "osrmroute", desc: "osrmroute" }
         ],
         body: null
+      },
+      {
+        id: "routes-optimize-multi",
+        category: "Optimizer",
+        icon: "🧭",
+        title: "OSRM Multi-Route Planner (Fastest / Shortest)",
+        method: "POST",
+        path: "/api/v1/routes/optimize-multi",
+        description: "VoyageMind OSRM planner returning fastest, shortest, and all alternative GeoJSON routes with optional /trip stop optimization.",
+        defaultParams: [],
+        body: JSON.stringify({
+          "origin": { "lat": 31.1912, "lng": 29.9325 },
+          "intermediateStops": [
+            { "lat": 31.2052, "lng": 29.9417 },
+            { "lat": 31.2139, "lng": 29.8856 }
+          ],
+          "destination": { "lat": 31.2277, "lng": 29.9620 },
+          "optimizeOrder": true
+        }, null, 2)
       },
       {
         id: "routes-optimize",
@@ -629,7 +648,7 @@
         description: "Search public Instagram Posts (Photos, Carousels, Galleries ONLY) by hashtag without Meta restrictions (Apify + RapidAPI fallback).",
         defaultParams: [
           { key: "tag", value: "travel", desc: "Hashtag to search without #" },
-          { key: "limit", value: "6", desc: "Number of Posts (1-30)" },
+          { key: "limit", value: "3", desc: "Number of Posts (1-30)" },
           { key: "sort", value: "top", desc: "top | recent" }
         ],
         body: null
@@ -644,7 +663,7 @@
         description: "Official Gateway v1 route for Instagram static Posts search.",
         defaultParams: [
           { key: "tag", value: "travel", desc: "Hashtag without #" },
-          { key: "limit", value: "6", desc: "Number of Posts (1-30)" },
+          { key: "limit", value: "3", desc: "Number of Posts (1-30)" },
           { key: "sort", value: "top", desc: "top | recent" }
         ],
         body: null
@@ -659,7 +678,7 @@
         description: "Search public Instagram Reels by hashtag without Meta Graph API restrictions (Apify + RapidAPI fallback).",
         defaultParams: [
           { key: "tag", value: "travel", desc: "Hashtag to search without #" },
-          { key: "limit", value: "6", desc: "Number of Reels (1-30)" },
+          { key: "limit", value: "3", desc: "Number of Reels (1-30)" },
           { key: "sort", value: "top", desc: "top | recent" }
         ],
         body: null
@@ -674,7 +693,7 @@
         description: "Official Gateway v1 route for Instagram Reels search.",
         defaultParams: [
           { key: "tag", value: "travel", desc: "Hashtag without #" },
-          { key: "limit", value: "6", desc: "Number of Reels (1-30)" },
+          { key: "limit", value: "3", desc: "Number of Reels (1-30)" },
           { key: "sort", value: "top", desc: "top | recent" }
         ],
         body: null
@@ -1284,6 +1303,39 @@
         return;
       }
 
+      // 3a. OSRM MULTI-ROUTE PLANNER (FASTEST / SHORTEST)
+      if (endpoint.id === 'routes-optimize-multi' && data.fastest && data.shortest) {
+        const candidates = data.allCandidates || [];
+        const stopOrder = (data.stopOrder || []).join(', ');
+        const attribution = res.meta?.attribution?.displayText || 'Routing by OSRM (project-osrm.org) © OpenStreetMap contributors';
+        let html = `
+          <div class="p-4 rounded-xl bg-morx-950 border border-morx-800 space-y-3">
+            <div class="flex items-center justify-between border-b border-morx-800 pb-2">
+              <span class="font-bold text-xs text-white">🧭 OSRM Multi-Route Candidates (${candidates.length})</span>
+              <span class="font-mono text-emerald-400 text-[11px]">Optimized: ${data.orderOptimized ? 'Yes' : 'No'}${stopOrder ? ' · Order [' + stopOrder + ']' : ''}</span>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-2 text-xs">
+              <div class="p-2.5 rounded-lg bg-morx-900 border border-emerald-500/30">
+                <div class="font-bold text-emerald-400 text-[11px]">⚡ FASTEST</div>
+                <div class="text-slate-200 font-mono mt-1">${data.fastest.distanceKm} km · ${data.fastest.durationMinutes} mins</div>
+                <div class="text-[10px] text-slate-400 mt-0.5">${data.fastest.geometry?.coordinates?.length || 0} GeoJSON points</div>
+              </div>
+              <div class="p-2.5 rounded-lg bg-morx-900 border border-blue-500/30">
+                <div class="font-bold text-blue-400 text-[11px]">📏 SHORTEST</div>
+                <div class="text-slate-200 font-mono mt-1">${data.shortest.distanceKm} km · ${data.shortest.durationMinutes} mins</div>
+                <div class="text-[10px] text-slate-400 mt-0.5">${data.shortest.geometry?.coordinates?.length || 0} GeoJSON points</div>
+              </div>
+            </div>
+            <div class="pt-2 border-t border-morx-800/60 flex items-center justify-between text-[10px]">
+              <span class="text-slate-500">Provider: <strong class="text-slate-300 font-mono">${res.meta?.provider || 'osrmroute'}</strong></span>
+              <span class="text-emerald-400/80 font-mono text-[9px]">${attribution}</span>
+            </div>
+          </div>
+        `;
+        container.innerHTML = html;
+        return;
+      }
+
       // 3. ROUTE OPTIMIZATION (TSP)
       if (endpoint.id === 'routes-optimize' && (data.optimized_order || data.stops)) {
         const distKm = data.total_distance_meters ? (data.total_distance_meters / 1000).toFixed(1) : (data.totalDistanceKm || 0);
@@ -1317,7 +1369,7 @@
         const distKm = data.distance_meters !== undefined ? (data.distance_meters / 1000).toFixed(2) : (data.distanceKm || 0);
         const durMins = data.duration_seconds !== undefined ? Math.round(data.duration_seconds / 60) : (data.durationMinutes || 0);
         const steps = data.steps || [];
-        const attribution = res.meta?.attribution || 'Routing by OSRMRoute © OpenStreetMap contributors';
+        const attribution = res.meta?.attribution?.displayText || res.meta?.attribution || 'Routing by OSRM (project-osrm.org) © OpenStreetMap contributors';
 
         let html = `
           <div class="p-4 rounded-xl bg-morx-950 border border-morx-800 space-y-3">

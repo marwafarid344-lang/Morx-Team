@@ -39,6 +39,7 @@ export const MORX_ALLOWABLE_ENDPOINTS = [
   '/api/v1/maps/distance-matrix',
   '/api/v1/routes/directions',
   '/api/v1/routes/optimize',
+  '/api/v1/routes/optimize-multi',
   '/api/v1/routes/matrix',
   '/api/v1/utils/ip-lookup',
   '/api/v1/finance/exchange',

@@ -435,10 +435,10 @@ print(res.json()["data"]["optimized_order"])`,
   {
     path: "/api/v1/routes/directions",
     method: "GET",
-    title: "OSRMRoute Turn-by-Turn Directions",
-    desc: "Computes turn-by-turn routing with distance, duration, steps, and GeoJSON geometry via OSRMRoute.",
+    title: "OSRM Turn-by-Turn Directions",
+    desc: "Computes turn-by-turn routing with distance, duration, steps, and GeoJSON geometry via Project OSRM (router.project-osrm.org).",
     category: "routing",
-    providers: ["OSRMRoute"],
+    providers: ["Project OSRM (router.project-osrm.org)"],
     cacheTtl: "5m Cache",
     rateLimit: "120 req/min",
     params: [
@@ -450,8 +450,8 @@ print(res.json()["data"]["optimized_order"])`,
       { name: "steps", type: "boolean", required: false, defaultVal: "true", description: "Whether to return turn-by-turn maneuvers." },
     ],
     importantNotes: [
-      "OpenStreetMap compliance: Attribution 'Routing by OSRMRoute © OpenStreetMap contributors' included.",
-      "High-throughput routing without external rate-limit throttling.",
+      "Powered by Project OSRM (router.project-osrm.org) with zero upstream API key required.",
+      "OpenStreetMap compliance: Attribution 'Routing by OSRM (project-osrm.org) © OpenStreetMap contributors' included.",
     ],
     curlExample: `curl -X GET "https://YOUR-DOMAIN/api/v1/routes/directions?coordinates=29.9187,31.2001;29.9500,31.2200&profile=driving" \\
   -H "Authorization: Bearer YOUR_MORX_API_KEY"`,
@@ -471,12 +471,11 @@ print(res.json()["data"])`,
   "success": true,
   "service": "routing",
   "data": {
-    "distance_meters": 4520,
-    "duration_seconds": 320,
-    "summary": "Route via El-Geish Rd",
+    "distance_meters": 4501,
+    "duration_seconds": 299,
     "steps": [
       {
-        "instruction": "Head north on Corniche",
+        "instruction": "depart onto Corniche",
         "distance_meters": 450,
         "duration_seconds": 45
       }
@@ -484,7 +483,82 @@ print(res.json()["data"])`,
   },
   "meta": {
     "provider": "osrmroute",
-    "attribution": "Routing by OSRMRoute © OpenStreetMap contributors"
+    "attribution": { "displayText": "Routing by OSRM (project-osrm.org) © OpenStreetMap contributors" }
+  }
+}`
+  },
+  {
+    path: "/api/v1/routes/optimize-multi",
+    method: "POST",
+    title: "OSRM Multi-Route Planner (Fastest & Shortest)",
+    desc: "Computes fastest, shortest, and all alternative driving GeoJSON LineString routes across origin, intermediate stops, and destination using OSRM /route & /trip.",
+    category: "routing",
+    providers: ["Project OSRM (router.project-osrm.org)"],
+    cacheTtl: "15m Cache",
+    rateLimit: "120 req/min",
+    params: [
+      { name: "origin", type: "object", required: true, description: "{ lat: number, lng: number, label?: string } - Starting coordinates." },
+      { name: "destination", type: "object", required: true, description: "{ lat: number, lng: number, label?: string } - Destination coordinates." },
+      { name: "intermediateStops", type: "array", required: false, description: "Optional array of stops: [{ lat: number, lng: number, label?: string }]." },
+      { name: "optimizeOrder", type: "boolean", required: false, defaultVal: "false", description: "Reorders intermediateStops via OSRM /trip when >= 2 stops." },
+    ],
+    importantNotes: [
+      "Direct VoyageMind.routes OSRM engine integration with fastest, shortest, allCandidates, and stopOrder.",
+      "GeoJSON LineString coordinates are ready for Leaflet, Mapbox, or Google Maps overlays.",
+    ],
+    requestExample: `{
+  "origin": { "lat": 31.1912, "lng": 29.9325 },
+  "intermediateStops": [
+    { "lat": 31.2052, "lng": 29.9417 },
+    { "lat": 31.2139, "lng": 29.8856 }
+  ],
+  "destination": { "lat": 31.2277, "lng": 29.9620 },
+  "optimizeOrder": true
+}`,
+    curlExample: `curl -X POST "https://YOUR-DOMAIN/api/v1/routes/optimize-multi" \\
+  -H "Authorization: Bearer YOUR_MORX_API_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{"origin":{"lat":31.1912,"lng":29.9325},"intermediateStops":[{"lat":31.2052,"lng":29.9417},{"lat":31.2139,"lng":29.8856}],"destination":{"lat":31.2277,"lng":29.9620},"optimizeOrder":true}'`,
+    jsExample: `const res = await fetch("https://YOUR-DOMAIN/api/v1/routes/optimize-multi", {
+  method: "POST",
+  headers: {
+    "Authorization": "Bearer YOUR_MORX_API_KEY",
+    "Content-Type": "application/json"
+  },
+  body: JSON.stringify({
+    origin: { lat: 31.1912, lng: 29.9325 },
+    intermediateStops: [
+      { lat: 31.2052, lng: 29.9417 },
+      { lat: 31.2139, lng: 29.8856 }
+    ],
+    destination: { lat: 31.2277, lng: 29.9620 },
+    optimizeOrder: true
+  })
+});
+const { data } = await res.json();
+console.log(data.fastest, data.shortest, data.stopOrder);`,
+    pythonExample: `import requests
+res = requests.post(
+    "https://YOUR-DOMAIN/api/v1/routes/optimize-multi",
+    headers={"Authorization": "Bearer YOUR_MORX_API_KEY"},
+    json={
+        "origin": {"lat": 31.1912, "lng": 29.9325},
+        "intermediateStops": [{"lat": 31.2052, "lng": 29.9417}],
+        "destination": {"lat": 31.2277, "lng": 29.9620},
+        "optimizeOrder": True
+    }
+)
+print(res.json()["data"]["fastest"])`,
+    responseExample: `{
+  "success": true,
+  "service": "routing",
+  "data": {
+    "success": true,
+    "fastest": { "category": "FASTEST", "distanceKm": 14.2, "durationMinutes": 21.5, "visitingOrder": [], "geometry": { "type": "LineString", "coordinates": [] } },
+    "shortest": { "category": "SHORTEST", "distanceKm": 13.8, "durationMinutes": 23.0, "visitingOrder": [], "geometry": { "type": "LineString", "coordinates": [] } },
+    "allCandidates": [],
+    "orderOptimized": true,
+    "stopOrder": [2, 1]
   }
 }`
   },
@@ -962,10 +1036,10 @@ const SERVICE_HUBS = [
   {
     id: "routing",
     title: "Route Optimizer",
-    badge: "Internal 2-Opt TSP & OSRM",
-    desc: "Sequence multi-stop delivery or tour routes with an instant zero-cost 2-Opt TSP heuristic solver.",
-    quickEndpoint: "/api/v1/routes/optimize",
-    count: 1,
+    badge: "Project OSRM, Google Routes & 2-Opt",
+    desc: "Sequence multi-stop routes with OSRM /trip & /route (fastest/shortest) or zero-cost 2-Opt TSP solver.",
+    quickEndpoint: "/api/v1/routes/optimize-multi",
+    count: 3,
     icon: Navigation,
   },
   {
