@@ -101,7 +101,7 @@ const ENDPOINTS_DOCUMENTATION: EndpointDoc[] = [
     cacheTtl: "10m Cache",
     rateLimit: "120 req/min",
     summary: "Searches YouTube videos with unified metadata, view counts, creator info, and duration filters.",
-    detailsText: "This endpoint proxies searches to YouTube Data API v3 while stripping out unnecessary wrapper structures and enriching results with batch-fetched video statistics (view counts, like counts, durations). Identical search queries are cached in memory for 10 minutes to save upstream YouTube quotas. Perfect for VoyageMind destination video guides and visual travel recommendations.",
+    detailsText: "This endpoint proxies searches to YouTube Data API v3 while stripping out unnecessary wrapper structures and enriching results with batch-fetched video statistics (view counts, like counts, durations). Identical search queries are cached in memory for 10 minutes to save upstream YouTube quotas. Perfect for Yorvia destination video guides and visual travel recommendations.",
     params: [
       { name: "q", type: "string", required: true, desc: "Search query keyword or topic (e.g., 'Alexandria Egypt Tourism').", example: "Alexandria Egypt" },
       { name: "limit", type: "number", required: false, defaultVal: "20", desc: "Maximum number of video items to return (1 to 50).", example: "5" },
@@ -242,7 +242,7 @@ print('Temperature: \${weather['temperature']}°C');`
     cacheTtl: "30m Cache",
     rateLimit: "120 req/min",
     summary: "Retrieves extended multi-day weather predictions with daily temperature ranges and conditions.",
-    detailsText: "Provides day-by-day and 3-hour interval forecast models for itinerary trip planning. Perfect for the VoyageMind itinerary engine to advise travelers on packing, optimal touring days, and indoor vs. outdoor scheduling.",
+    detailsText: "Provides day-by-day and 3-hour interval forecast models for itinerary trip planning. Perfect for the Yorvia itinerary engine to advise travelers on packing, optimal touring days, and indoor vs. outdoor scheduling.",
     params: [
       { name: "city", type: "string", required: false, desc: "Target city name (e.g. 'Cairo', 'Luxor').", example: "Cairo" },
       { name: "lat", type: "number", required: false, desc: "Latitude coordinate.", example: "30.0444" },
@@ -349,7 +349,7 @@ print(jsonDecode(res.body)['data']);`
     cacheTtl: "6h Cache",
     rateLimit: "120 req/min",
     summary: "Searches points of interest (cafes, restaurants, museums, hotels) around specific coordinates.",
-    detailsText: "Essential for location-based discovery in VoyageMind. Given a center coordinate and query, returns sorted nearby attractions with ratings, pricing levels, addresses, and distances.",
+    detailsText: "Essential for location-based discovery in Yorvia. Given a center coordinate and query, returns sorted nearby attractions with ratings, pricing levels, addresses, and distances.",
     params: [
       { name: "query", type: "string", required: true, desc: "Search keyword (e.g. 'Seafood Restaurant', 'Cafe', 'Museum').", example: "Cafe" },
       { name: "lat", type: "number", required: true, desc: "Center point latitude.", example: "31.2001" },
@@ -408,7 +408,7 @@ print(jsonDecode(res.body)['data']);`
     cacheTtl: "24h Cache",
     rateLimit: "60 req/min",
     summary: "Calculates geographical reachability polygon areas reachable within specified travel times (e.g. 15, 30 mins).",
-    detailsText: "Enables VoyageMind to visualize how far a traveler can walk or drive from their hotel in 15 or 30 minutes. Returns GeoJSON polygon contours that can be rendered directly on Mapbox, Leaflet, or Google Maps overlays.",
+    detailsText: "Enables Yorvia to visualize how far a traveler can walk or drive from their hotel in 15 or 30 minutes. Returns GeoJSON polygon contours that can be rendered directly on Mapbox, Leaflet, or Google Maps overlays.",
     params: [
       { name: "lat", type: "number", required: true, desc: "Origin latitude coordinate.", example: "31.2001" },
       { name: "lon", type: "number", required: true, desc: "Origin longitude coordinate.", example: "29.9187" },
@@ -530,7 +530,7 @@ print(jsonDecode(res.body)['data']);`
     cacheTtl: "30m Cache",
     rateLimit: "60 req/min",
     summary: "Re-orders arbitrary lists of multi-stop attractions into the shortest, optimal touring path.",
-    detailsText: "The cornerstone of VoyageMind's AI trip planning. Uses the 2-Opt Traveling Salesperson Problem (TSP) algorithm to eliminate route crossing and backtracking. Give it a start location, an arbitrary list of tourist stops, and destination; it returns the mathematically optimal visit order, saving 30%+ of travel time.",
+    detailsText: "The cornerstone of Yorvia's AI trip planning. Uses the 2-Opt Traveling Salesperson Problem (TSP) algorithm to eliminate route crossing and backtracking. Give it a start location, an arbitrary list of tourist stops, and destination; it returns the mathematically optimal visit order, saving 30%+ of travel time.",
     params: [],
     bodySchema: `{
   "origin": { "lat": 31.2001, "lon": 29.9187, "name": "Hotel / Starting Point" },
@@ -708,7 +708,7 @@ print(jsonDecode(res.body)['data']);`
     cacheTtl: "1h Cache",
     rateLimit: "120 req/min",
     summary: "Converts real-time currency exchange rates published by the European Central Bank (ECB).",
-    detailsText: "Essential for international travelers in VoyageMind to convert trip costs, hotel bookings, food expenses, and admission tickets between their home currency (USD, EUR, GBP, SAR, etc.) and destination currency (EGP, etc.). Automatically checks ECB reference data.",
+    detailsText: "Essential for international travelers in Yorvia to convert trip costs, hotel bookings, food expenses, and admission tickets between their home currency (USD, EUR, GBP, SAR, etc.) and destination currency (EGP, etc.). Automatically checks ECB reference data.",
     params: [
       { name: "from", type: "string", required: false, defaultVal: "USD", desc: "Base source currency 3-letter ISO code.", example: "USD" },
       { name: "to", type: "string", required: false, defaultVal: "EUR", desc: "Target currency 3-letter ISO code.", example: "EUR" },
@@ -764,7 +764,7 @@ print(jsonDecode(res.body)['data']);`
     cacheTtl: "30m Cache",
     rateLimit: "60 req/min",
     summary: "Searches verified world and regional news publications, travel alerts, and headlines.",
-    detailsText: "Supplies VoyageMind travelers with live destination advisories, local event news, cultural festivals, and airport transit updates. Enriched with publisher names, article URLs, and teaser imagery.",
+    detailsText: "Supplies Yorvia travelers with live destination advisories, local event news, cultural festivals, and airport transit updates. Enriched with publisher names, article URLs, and teaser imagery.",
     params: [
       { name: "q", type: "string", required: true, desc: "Search topic or destination keyword.", example: "Egypt Tourism" },
       { name: "lang", type: "string", required: false, defaultVal: "en", desc: "Language code: 'en' | 'ar' | 'fr' | 'de' | 'es'.", example: "en" },
@@ -821,7 +821,7 @@ print(jsonDecode(res.body)['data']);`
     cacheTtl: "24h Cache",
     rateLimit: "120 req/min",
     summary: "Resolves client IP addresses into approximate cities, country codes, timezones, and coordinates.",
-    detailsText: "Enables VoyageMind to detect a new traveler's country and city automatically upon opening the app without immediately requiring GPS permissions. When `ip` parameter is omitted, it automatically inspects the incoming client request IP.",
+    detailsText: "Enables Yorvia to detect a new traveler's country and city automatically upon opening the app without immediately requiring GPS permissions. When `ip` parameter is omitted, it automatically inspects the incoming client request IP.",
     params: [
       { name: "ip", type: "string", required: false, desc: "IPv4 or IPv6 address. Defaults to caller's IP.", example: "8.8.8.8" }
     ],
@@ -876,7 +876,7 @@ print(jsonDecode(res.body)['data']);`
     cacheTtl: "10m Cache",
     rateLimit: "60 req/min",
     summary: "High-precision search for public Instagram image posts, multi-photo carousels, and photo albums, strictly excluding Reels and videos.",
-    detailsText: "Designed specifically for VoyageMind travel galleries and itinerary photo feeds. Only returns high-resolution static photography and carousels with captions, like/comment counts, creator handles, and hashtags. Available under both /api/instagram/posts/search and /api/v1/instagram/posts/search.",
+    detailsText: "Designed specifically for Yorvia travel galleries and itinerary photo feeds. Only returns high-resolution static photography and carousels with captions, like/comment counts, creator handles, and hashtags. Available under both /api/instagram/posts/search and /api/v1/instagram/posts/search.",
     params: [
       { name: "tag", type: "string", required: true, desc: "Hashtag to search without '#'. Leading hashes are stripped automatically.", example: "cairo" },
       { name: "limit", type: "number", required: false, defaultVal: "10", desc: "Max post items to return (1-30).", example: "10" },
@@ -949,7 +949,7 @@ print(jsonDecode(res.body)['data']);`
     cacheTtl: "10m Cache",
     rateLimit: "60 req/min",
     summary: "Searches public Instagram Reels by hashtag without Meta Graph API restrictions using an automatic Apify-to-RapidAPI fallback strategy.",
-    detailsText: "Essential for VoyageMind travel feeds. Scrapes public Reels tagged with any destination hashtag (e.g. travel, alexandria, cairo), returning high-resolution video streams, thumbnails, view/like metrics, audio info, and creator handles. Available under both /api/instagram/reels/search and /api/v1/instagram/reels/search.",
+    detailsText: "Essential for Yorvia travel feeds. Scrapes public Reels tagged with any destination hashtag (e.g. travel, alexandria, cairo), returning high-resolution video streams, thumbnails, view/like metrics, audio info, and creator handles. Available under both /api/instagram/reels/search and /api/v1/instagram/reels/search.",
     params: [
       { name: "tag", type: "string", required: true, desc: "Hashtag keyword without '#'. Leading hashes are stripped automatically.", example: "travel" },
       { name: "limit", type: "number", required: false, defaultVal: "10", desc: "Number of Reels to return (1-30).", example: "10" },
@@ -1351,7 +1351,7 @@ export default function DocsPage() {
                 <Sparkles className="size-3.5" /> Complete Developer Documentation & Connection Specs
               </div>
               <h1 className="text-3xl md:text-5xl font-black tracking-tight text-foreground">
-                VoyageMind API Documentation
+                Yorvia API Documentation
               </h1>
               <p className="text-sm md:text-base text-muted-foreground mt-2 max-w-3xl leading-relaxed">
                 Full text explanations, parameters, returned structures, and live code snippets for every endpoint in the Unified Morx API Gateway.
